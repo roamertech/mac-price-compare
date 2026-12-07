@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacBook 價格比較</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a buyer's comparison sheet, dense and exact
+   IDEA metro diagram: each channel is a station on one price line, cheapest first
+   PICTURE horizontal price bars for the recommended spec, effective cost after 5% deduction
+   COLOUR white ground, black ink, metro red (Apple), blue (momo), amber (PChome), green (best), grey (overseas)
+   TYPE Figtree 800 for figures + Noto Sans TC for text
+   LAYOUT title+verdict top, bar chart full width, filters, then one big table; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6470,#9aa4b1);--line:light-dark(#e3e6ea,#262c35);--soft:light-dark(#f4f6f8,#161b22);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--grey:light-dark(#8a939e,#6b7480);--hi:light-dark(#e9f8f0,#0f2a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Figtree",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:900 clamp(30px,4.6vw,48px)/1.08 "Noto Sans TC",sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font:800 clamp(22px,2.6vw,30px)/1.15 "Noto Sans TC",sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+.lead{font-size:17px;max-width:68ch;margin:0}
+.meta{color:var(--mute);font-size:14px;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:22px}
+.fig1{border-top:6px solid var(--c);padding:10px 0 4px}
+.fig1 b{display:block;font:800 clamp(26px,3.2vw,36px)/1.1 Figtree,sans-serif;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px}
+.chart{margin-top:26px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 7.5em;gap:12px;align-items:center}
+.bar .lb{font-size:14px;line-height:1.3}
+.bar .lb small{display:block;color:var(--mute);font-size:13px}
+.track{height:26px;background:var(--soft);border-radius:4px;position:relative}
+.fill{height:100%;border-radius:4px;background:var(--c)}
+.fill.raw{position:absolute;inset:0 auto 0 0;background:transparent;border:2px dashed var(--c);opacity:.6}
+.bar .v{font:800 18px Figtree,sans-serif;text-align:right;white-space:nowrap}
+.bar.best .v{color:var(--green)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.tabs button,.ctl select{font:600 15px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.ctl select:focus-visible,.ctl input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px}
+.ctl label{display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
+.ctl select{border-radius:8px;font-size:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:700;text-align:left;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n b{font:800 17px Figtree,sans-serif}
+tr.rec{background:var(--hi)}
+.ch{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+.ch i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin:2px 4px 0 0;white-space:nowrap}
+.tag.g{border-color:var(--green);color:var(--green)}
+.tag.r{border-color:var(--red);color:var(--red)}
+.spec{font-weight:600}
+.note{color:var(--mute);font-size:13px;display:block;margin-top:2px}
+.empty{padding:24px;color:var(--mute);text-align:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:20px 36px}
+.cols h3{font-size:17px;margin:0 0 6px}
+.cols p,.cols li{font-size:15px}
+.cols ul{padding-left:1.2em;margin:0}
+.alt{background:var(--soft)}
+#used .src{font-size:13px;color:var(--mute)}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){
+table{font-size:13px}
+.stack thead{display:none}
+.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}
+.stack td.n{text-align:start}
+.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px;white-space:normal}
+.stack td:empty{display:none}
+.bar{grid-template-columns:minmax(0,1fr) 6.5em;gap:4px 10px}
+.bar .lb{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .5s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>最省的買法：momo 特規機 MacBook Air 13 吋 M5 24GB，公司扣抵後約 NT$43,915</h1>
+<p class="lead">照你的用法（Canva、Chrome、LINE、AI 工具），Air 升級到 24GB 記憶體就夠用，不需要買 Pro。用公司統編開發票可以扣抵 5% 營業稅；在國外買拿不到台灣發票，換算成台幣也比較貴。</p>
+<p class="meta">價格查詢日期：2026/12/06–12/07。匯率：1 日圓 = 0.2055 台幣、1 美元 = 33.03 台幣（中間價），海外刷卡另加 1.5% 手續費。台灣通路的價格已含 5% 營業稅。</p>
+<div class="figs" id="figs"></div>
+</div>
+</header>
+
+<section class="band alt">
+<div class="wrap chart">
+<h2>推薦規格：Air 13 吋 M5／24GB／512GB 各通路的實際成本</h2>
+<p class="meta" style="margin-top:0">實心長條：公司扣抵後的實際成本（台灣通路是售價 ÷ 1.05；海外是換算台幣加 5% 進口稅）。虛線框：標價。</p>
+<div class="bars" id="bars"></div>
+<div class="legend" id="legend"></div>
+</div>
+</section>
+
+<section class="band" id="pro">
+<div class="wrap">
+<h2>如果要買 Pro：14 吋 M6 24GB／1TB，PChome NT$66,900 最划算</h2>
+<p class="lead">在 Pro 14 吋的選項裡，M6 加 24GB 記憶體 CP 值最高：記憶體和推薦的 Air 一樣大，再加上更好的螢幕、風扇、HDMI 和 SD 讀卡機。PChome 和 momo 同價，但 PChome 是 Apple 授權線上經銷商，所以推薦在 PChome 買。</p>
+<div class="figs">
+<div class="fig1" style="--c:var(--amber)"><b>NT$66,900</b><span>PChome 售價（官網原價 71,900，省 5,000）</span></div>
+<div class="fig1" style="--c:var(--green)"><b>NT$63,714</b><span>公司統編扣抵 5% 後的實際成本</span></div>
+<div class="fig1" style="--c:var(--blue)"><b>+NT$19,799</b><span>比推薦的 Air 特規機多花（都算扣抵後）</span></div>
+<div class="fig1" style="--c:var(--red)"><b>1.55 公斤</b><span>比 Air 13 吋（1.23 公斤）重 320 克</span></div>
+</div>
+<div class="scroll" style="margin-top:22px">
+<table class="stack">
+<thead><tr><th>Pro 14 吋規格</th><th>最便宜的通路</th><th class="n">售價</th><th class="n">公司扣抵後</th><th>適不適合你</th><th>連結</th></tr></thead>
+<tbody>
+<tr class="rec"><td><span class="spec">M6 · 24GB · 1TB</span><span class="note">12 核心 CPU／12 核心 GPU</span></td><td><span class="ch" style="--c:var(--amber)"><i></i>PChome 24h</span><span class="tag g">Apple 授權經銷商</span></td><td class="n">NT$66,900</td><td class="n"><b>NT$63,714</b></td><td><span class="tag g">最佳推薦</span> 記憶體夠用，價格最划算。momo 也是 66,900</td><td><a href="https://24h.pchome.com.tw/prod/DYAJFE-A900KMQBW" target="_blank" rel="noopener">開啟</a></td></tr>
+<tr><td><span class="spec">M6 · 16GB · 1TB</span><span class="note">12 核心 CPU／12 核心 GPU</span></td><td><span class="ch" style="--c:var(--blue)"><i></i>momo</span></td><td class="n">NT$62,953</td><td class="n"><b>NT$59,955</b></td><td>只便宜大約 4,000，但記憶體只有 16GB，不建議</td><td><a href="https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=15852735" target="_blank" rel="noopener">開啟</a></td></tr>
+<tr><td><span class="spec">M6 · 32GB · 1TB</span><span class="note">12 核心 CPU／12 核心 GPU</span></td><td><span class="ch" style="--c:var(--amber)"><i></i>PChome 24h</span></td><td class="n">NT$78,900</td><td class="n"><b>NT$75,143</b></td><td>以你的用法用不到 32GB</td><td><a href="https://24h.pchome.com.tw/prod/DYAJFE-A900KMQBL" target="_blank" rel="noopener">開啟</a></td></tr>
+<tr><td><span class="spec">M5 Pro · 24GB · 1TB</span><span class="note">15 核心 CPU／16 核心 GPU</span></td><td><span class="ch" style="--c:var(--amber)"><i></i>PChome 24h</span></td><td class="n">NT$79,806</td><td class="n"><b>NT$76,006</b></td><td>多花約 12,900，效能多出來的部分你用不到</td><td><a href="https://24h.pchome.com.tw/search/MacBook%20Pro%2014%20M5%20Pro%2015%E6%A0%B8%E5%BF%83%2024GB%201TB" target="_blank" rel="noopener">搜尋</a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="meta">PChome 商品頁提醒：7 天鑑賞期內不要到 Apple 註冊序號，否則可能影響退貨。到 checkcoverage.apple.com 只查保固狀態、不註冊，不受影響。</p>
+</div>
+</section>
+
+<section class="band alt" id="howto">
+<div class="wrap">
+<h2>只有 momo 卡、要開公司統編、不買 AppleCare+：在 momo 買最划算</h2>
+<p class="lead">實際成本 = 售價 − 刷卡回饋 − 統編扣抵 5%（售價 − 售價 ÷ 1.05）。實體店的 5% 回饋都要加購 AppleCare+ 或保險方案才有，所以不買的話，實體店沒有優勢。</p>
+<div class="scroll" style="margin-top:18px">
+<table class="stack">
+<thead><tr><th>機型</th><th>通路</th><th class="n">售價</th><th class="n">刷卡回饋</th><th class="n">統編扣抵</th><th class="n">實際成本</th><th>差多少</th></tr></thead>
+<tbody>
+<tr class="rec"><td><span class="spec">Air 13 吋 M5 24GB／512GB</span></td><td>momo 特規機，刷 momo 卡</td><td class="n">46,111</td><td class="n">−1,383</td><td class="n">−2,196</td><td class="n"><b>≈ 42,500</b></td><td><span class="tag g">最推薦</span></td></tr>
+<tr><td><span class="spec">Air 13 吋 M5 24GB／512GB</span></td><td>Apple 官網</td><td class="n">53,400</td><td class="n">—</td><td class="n">−2,543</td><td class="n"><b>≈ 50,860</b></td><td>+8,360</td></tr>
+<tr class="rec"><td><span class="spec">Pro 14 吋 M6 24GB／1TB</span></td><td>momo，刷 momo 卡</td><td class="n">66,900</td><td class="n">−2,000</td><td class="n">−3,186</td><td class="n"><b>≈ 61,700</b></td><td><span class="tag g">Pro 最划算</span></td></tr>
+<tr><td><span class="spec">Pro 14 吋 M6 24GB／1TB</span></td><td>PChome 24h（Apple 授權）</td><td class="n">66,900</td><td class="n">—</td><td class="n">−3,186</td><td class="n"><b>≈ 63,700</b></td><td>+2,000</td></tr>
+<tr><td><span class="spec">Pro 14 吋 M6 24GB／1TB</span></td><td>iStore 實體／官網</td><td class="n">70,400</td><td class="n">—</td><td class="n">−3,352</td><td class="n"><b>≈ 67,050</b></td><td>+5,350</td></tr>
+<tr><td><span class="spec">Pro 14 吋 M6 24GB／1TB</span></td><td>Studio A 直降價</td><td class="n">70,462</td><td class="n">—</td><td class="n">−3,355</td><td class="n"><b>≈ 67,100</b></td><td>+5,400</td></tr>
+<tr><td><span class="spec">Pro 14 吋 M6 24GB／1TB</span></td><td>Studio A 原價送贈品、德誼（推測照官網價）</td><td class="n">71,900</td><td class="n">—</td><td class="n">−3,424</td><td class="n"><b>≈ 68,480</b></td><td>+6,780</td></tr>
+</tbody>
+</table>
+</div>
+<div class="cols" style="margin-top:22px">
+<div>
+<h3>momo 卡回饋</h3>
+<p>在 momo 刷 momo 卡回饋 3%，上限 2,000。Pro 66,900 × 3% ≈ 2,007，所以拿 2,000。回饋是銀行給的，填統編也拿得到。在實體店刷 momo 卡的一般回饋比例我沒查到，表格裡沒算。</p>
+</div>
+<div>
+<h3>登記送 mo 點：開統編就不算</h3>
+<p>momo 的「滿 35,000 送 1,000 mo 點」規則第 4 條寫明：開公司發票（填統編）的金額不列入計算。統編扣抵約 3,186，比 1,000 mo 點多，所以直接開統編、不用搶登記。這個登記活動只能在每天 21:00–23:59 登記，名額有限。</p>
+</div>
+<div>
+<h3>momo 送的快充線</h3>
+<p>Pro 的贈品是 YOMIX 優迷 Type-C to Type-C 60W 快充線 1 條（1 公尺），momo 上同款單條賣 NT$199，活動到 12/14、送完為止。可以用來給 MacBook 充電，但上限 60W，比原廠 70W 充電器稍慢。</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="spec">
+<div class="wrap">
+<h2>Air 13 吋 M5 和 Pro 14 吋 M6：Pro 重 320 克，換來更好的螢幕、更長續航和風扇</h2>
+<div class="scroll" style="margin-top:14px">
+<table class="stack">
+<thead><tr><th>項目</th><th>Air 13 吋 M5</th><th>Pro 14 吋 M6</th><th>對你的影響</th></tr></thead>
+<tbody>
+<tr><td>CPU／GPU</td><td>10 核心／10 核心（選 24GB 會自動升級）</td><td>12 核心／12 核心</td><td>你的工作 CPU 多半閒著，差別不大</td></tr>
+<tr><td>記憶體上限</td><td>32GB</td><td>32GB</td><td>兩台都選 24GB 就夠</td></tr>
+<tr><td>重量</td><td>1.23 公斤</td><td>1.55 公斤</td><td>常帶出門，Air 輕很多</td></tr>
+<tr><td>尺寸（寬 × 深 × 高）</td><td>高 1.13 公分</td><td>31.26 × 22.12 × 1.55 公分</td><td>去實體店把包包帶著試放</td></tr>
+<tr><td>螢幕</td><td>13.6 吋，500 尼特</td><td>14.2 吋 XDR，室外最亮 1000 尼特，HDR 峰值 1600 尼特，120Hz ProMotion</td><td>戶外、在意顏色和滑順度才有感</td></tr>
+<tr><td>電池</td><td>53.8 瓦時；影片最長 18 小時，上網 15 小時</td><td>72.4 瓦時；影片最長 24 小時，上網 16 小時</td><td>Pro 螢幕比較耗電，但電池比較大，續航反而比較長</td></tr>
+<tr><td>連接埠</td><td>2 個 Thunderbolt 4＋MagSafe 3</td><td>3 個 Thunderbolt 4＋HDMI＋SD 讀卡機＋MagSafe 3</td><td>常接投影機、讀記憶卡，Pro 不用轉接頭</td></tr>
+<tr><td>充電</td><td>MagSafe 或任一 USB-C 孔</td><td>MagSafe 或任一 USB-C 孔；附 70W USB-C 充電器</td><td>兩台都能用 Type-C 充電</td></tr>
+<tr><td>喇叭</td><td>4 顆</td><td>6 顆，有低音喇叭</td><td>Pro 聲音比較飽滿</td></tr>
+<tr><td>散熱</td><td>沒有風扇</td><td>有風扇</td><td>長時間匯出影片，Pro 不會降速</td></tr>
+</tbody>
+</table>
+</div>
+<p class="meta">規格來源：Apple 台灣官網技術規格頁（Air、Pro）。Air 的寬度和深度這次沒有從官網確認，所以沒有列出。跑本地 AI 主要看記憶體大小，M6 最多 32GB；用 ChatGPT、Claude、Canva AI 這類雲端 AI，Air 和 Pro 速度一樣。</p>
+</div>
+</section>
+
+<section class="band alt" id="stores">
+<div class="wrap">
+<h2>台北車站附近的實體店：適合去試包包、摸實機，不建議現場買</h2>
+<p class="lead">不買 AppleCare+ 的話，實體店比 momo 貴 3,500 到 5,000，也沒有網路購物的 7 天鑑賞期。建議在店裡試完，回家在 momo 下單。</p>
+<div class="scroll" style="margin-top:18px">
+<table class="stack">
+<thead><tr><th>店家</th><th>位置</th><th class="n">距離</th><th class="n">Pro 14 M6 24GB</th><th>12 月活動</th><th>資料</th></tr></thead>
+<tbody>
+<tr><td><b>德誼數位 京站旗艦店</b><span class="note">Apple 優質經銷商</span></td><td>車站<b>北側</b>，京站時尚廣場 1 樓（承德路一段 1 號）</td><td class="n">0.2 公里</td><td class="n">沒查到，推測 71,900</td><td>網路上沒查到 Mac 活動</td><td><a href="https://locate.apple.com/tw/zh/sales" target="_blank" rel="noopener">Apple 經銷商查詢</a></td></tr>
+<tr><td><b>[i]Store 台北站前店</b><span class="note">Apple 優質經銷商</span></td><td>車站<b>南側</b>，新光三越台北站前店 2 樓（忠孝西路一段 66 號）<span class="note">電話 02-2361-5689</span></td><td class="n">0.3 公里</td><td class="n">70,400</td><td>年末回饋季到 12/12：加購保險方案享主機 5% 回饋；加購 Office 折 300（擇一）。新光三越週年慶 12/2 已結束</td><td><a href="https://ishop.istore.com.tw/pages/2026-yearend" target="_blank" rel="noopener">iStore 活動頁</a></td></tr>
+<tr><td>法雅客 南西店<span class="note">Apple Shop</span></td><td>南京西路 12 號 9 樓</td><td class="n">0.7 公里</td><td class="n">沒查到</td><td>沒查到台灣 12 月 Apple 活動</td><td><a href="https://locate.apple.com/tw/zh/sales" target="_blank" rel="noopener">Apple 經銷商查詢</a></td></tr>
+<tr><td>[i]Store 台北南西店<span class="note">Apple 優質經銷商</span></td><td>新光三越南西店三館 2 樓<span class="note">電話 02-2521-2711</span></td><td class="n">0.7 公里</td><td class="n">70,400</td><td>同 iStore 年末回饋季</td><td><a href="https://ishop.istore.com.tw/pages/store" target="_blank" rel="noopener">iStore 門市</a></td></tr>
+<tr><td><b>STUDIO A 台北西門</b><span class="note">Apple 優質經銷商</span></td><td>峨嵋街 43 號；捷運板南線坐一站到西門站</td><td class="n">1.1 公里</td><td class="n">70,462，或 71,900 送 PQI 隨身碟＋耳機</td><td>12/1–12/31：加購 AppleCare+ 享主機 5% 折抵加贈品，或 3,000 元配件購物金。網路寫「大禮包最高省 4,555」，看起來是加價購，不是免費送</td><td><a href="https://www.studioa.com.tw/activityDetail/3a253cdb-ef54-4aa7-97b7-d62586eef040" target="_blank" rel="noopener">Studio A 門市活動</a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="meta">距離是 Apple 官網「尋找經銷商」從台北車站算的。從火車站出來：往北（京站、轉運站方向）是德誼；往南（新光摩天大樓、館前路方向）過忠孝西路就是 iStore，下雨天可以走地下街跟著「新光三越」的指標。出發前先打電話問有沒有 Pro 14 吋 M6 和 Air 13 吋 M5 的展示機。不買 AppleCare+，不太可能免費送到價值 5,000 的贈品；贈品價值是用定價算的，不能扣抵稅。</p>
+</div>
+</section>
+
+<section class="band" id="warranty">
+<div class="wrap">
+<h2>保固都一樣：全新台灣公司貨，在哪裡買都是 Apple 一年保固</h2>
+<div class="cols" style="margin-top:14px">
+<div>
+<h3>保固條款怎麼寫</h3>
+<ul>
+<li>Apple 對「原始購買者<b>從經銷商處</b>購買」的原廠產品，提供<b>從購買日起算一年</b>保固，不限授權經銷商。</li>
+<li>送修可以去 Apple 直營店或任何 Apple 授權維修中心，不用回原本買的那家。</li>
+<li>送修時可能要出示購買證明，<b>發票要留著</b>。</li>
+<li>平行輸入（水貨）可能只能在原銷售國保固；福利品的保固可能比較短。</li>
+<li>電池是消耗品，自然老化不保固；在非 Apple 授權的店修過，造成的損壞不保固。</li>
+</ul>
+<p class="meta"><a href="https://www.apple.com/tw/legal/warranty/products/embedded-mac-warranty-rest-of-apac-traditional-chinese.html" target="_blank" rel="noopener">Apple 一年有限保固條款</a></p>
+</div>
+<div>
+<h3>實體店的優點</h3>
+<ul>
+<li>當場拿到機器，不用等出貨</li>
+<li>可以先看實機、試包包、比較顏色</li>
+<li>可以請店員當面開箱，確認是全新</li>
+<li>有些店會幫忙設定、搬資料（要問收不收費）</li>
+<li>可以議價，談贈品或折扣</li>
+</ul>
+</div>
+<div>
+<h3>實體店的缺點</h3>
+<ul>
+<li><b>沒有 7 天鑑賞期</b>：網路購物依消保法可以 7 天無條件退貨；實體店除非有瑕疵，通常不能因為後悔退貨</li>
+<li>Pro 比 momo 貴 3,500 到 5,000</li>
+<li>拿不到 momo 卡在 momo 的 3% 回饋</li>
+</ul>
+<h3 style="margin-top:14px">收到機器後</h3>
+<ul>
+<li>到 checkcoverage.apple.com 輸入序號，確認保固從你的購買日開始算</li>
+<li>「系統資訊 → 電源」看電池循環次數，新機應該接近 0</li>
+<li>7 天鑑賞期內不要到 Apple 註冊序號（PChome 有提醒），查保固不受影響</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>全部找到的價格</h2>
+<p class="meta" style="margin-top:0">點機型篩選，點表頭排序。綠色那一列是推薦。福利品是官方整新或展示機；組合包是 momo 搭配配件或軟體一起賣的版本。</p>
+<div class="tabs" id="tabs" role="group" aria-label="機型"></div>
+<div class="ctl">
+<label for="ram">記憶體
+<select id="ram"><option value="">全部</option><option>16GB</option><option>24GB</option><option>32GB</option></select></label>
+<label><input type="checkbox" id="refurb" checked> 顯示福利品</label>
+<label><input type="checkbox" id="bundle" checked> 顯示組合包</label>
+<label><input type="checkbox" id="abroad" checked> 顯示海外價格</label>
+<label for="sort">排序
+<select id="sort"><option value="eff">實際成本低到高</option><option value="price">標價低到高</option><option value="model">機型</option></select></label>
+</div>
+<div class="scroll">
+<table class="stack" id="tbl">
+<thead><tr><th>機型與規格</th><th>通路</th><th class="n">標價</th><th class="n">公司扣抵後</th><th>備註</th><th>連結</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+<p class="meta" id="count"></p>
+</div>
+</section>
+
+<section class="band alt" id="used">
+<div class="wrap">
+<h2>你現在這台：MacBook Air 13 吋 M3（2024）8GB／256GB 二手行情</h2>
+<p class="lead">店家收購價大約 <b>NT$13,000–14,500</b>，要驗機後才確定。自己在 PTT 上賣，開價多在 <b>NT$18,000–22,500</b>，有一筆以 NT$18,800 成交。Apple 官方整修品賣 NT$23,700，可以當二手售價的上限。</p>
+<div class="figs" style="margin-bottom:18px">
+<div class="fig1" style="--c:var(--blue)"><b>13,000–14,500</b><span>店家公開的最高收購價</span></div>
+<div class="fig1" style="--c:var(--green)"><b>18,000–22,500</b><span>個人在 PTT 的開價</span></div>
+<div class="fig1" style="--c:var(--amber)"><b>21,000–26,000</b><span>拍賣網站和店家的開價</span></div>
+<div class="fig1" style="--c:var(--red)"><b>最高 13,700</b><span>Apple Trade In（所有 Air 的上限，只能折抵）</span></div>
+</div>
+<div class="scroll">
+<table class="stack" id="usedTbl">
+<thead><tr><th>來源</th><th>類型</th><th>規格與狀況</th><th class="n">價格</th><th>日期</th><th>連結</th></tr></thead>
+<tbody id="ub"></tbody>
+</table>
+</div>
+<p class="meta">「只看到比價站」表示價格是從比價網站上看到的，原始刊登可能已經下架。PTT 和拍賣的價格是賣家開價，不一定是成交價。蝦皮和旋轉拍賣的網站擋住了自動查詢，所以只能從比價站間接看到。</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap cols">
+<div>
+<h3>要買 Pro 嗎？不需要</h3>
+<p>你的電腦卡是因為記憶體不夠，不是晶片太慢。Air M5 升級到 24GB 和 Pro M6 24GB 的記憶體一樣大。Pro 多的是比較好的螢幕、有風扇，可以長時間跑重的工作。在 momo，Pro M6 24GB 比 Air 特規機貴大約 NT$20,800。</p>
+</div>
+<div>
+<h3>公司統編扣抵 5%</h3>
+<ul>
+<li>台灣通路的售價都含 5% 營業稅。公司是有營業登記的營業人、電腦又是業務在用，就可以扣抵這 5%，實際成本是售價 ÷ 1.05。</li>
+<li>教育商店只賣給符合資格的學生和老師個人使用，不建議用公司統編購買，所以教育價那一列只列出售價做參考。</li>
+<li>在國外買拿不到台灣的統編發票，不能扣抵。</li>
+</ul>
+</div>
+<div>
+<h3>下單前確認</h3>
+<ul>
+<li><b>授權經銷商</b>：<a href="https://www.apple.com/tw/buy/reseller/internet.html">Apple 台灣官方名單</a>（12/7 查）上，線上授權經銷商有 PChome（24h 的 Apple 授權館）、酷澎、蝦皮、Yahoo、東森，<b>沒有 momo</b>。這不代表 momo 賣假貨，但如果你在意這點，請改在 PChome Apple 授權館或 Apple 官網買。不管在哪裡買，收到後都請到 checkcoverage.apple.com 輸入序號，確認是新機，而且保固從你的購買日開始算。</li>
+<li>momo 特規機：有 1 年保固；這個價格是「滿 1 件折 NT$3,789」之後的價錢，不能再用折價券。結帳時記得填統編。</li>
+<li>我沒有登入 momo 和 PChome，所以會員券和銀行刷卡回饋都沒算進去，實際價格可能更低。</li>
+<li>Amazon 的價格是從價格追蹤網站的報導查到的，沒有直接打開 Amazon 商品頁確認。Amazon 日本的黑五特價 12/7 結束。</li>
+<li>日本買的鍵盤是日文或英文，沒有注音；帶回台灣超過 NT$35,000 的免稅額要申報。</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer class="band alt">
+<div class="wrap">
+<p>資料來源：<a href="https://www.apple.com/tw/shop/buy-mac/macbook-air">Apple 台灣</a>、<a href="https://www.apple.com/tw-edu/shop/buy-mac/macbook-air">Apple 教育商店</a>、<a href="https://www.apple.com/jp/shop/buy-mac/macbook-air">Apple 日本</a>、<a href="https://www.momoshop.com.tw/search/Apple%20MacBook%20Air%2013%E5%90%8B%20M5">momo</a>、<a href="https://24h.pchome.com.tw/search/MacBook%20Air%20M5">PChome</a>、<a href="https://www.macprices.net/2026/12/06/sunday-holiday-sale-13-inch-m5-macbook-air-prices-fall-to-1049-at-amazon-save-up-to-400/">MacPrices（Amazon 美國）</a>、<a href="https://prices.appleinsider.com/macbook-air-13-inch-m5">AppleInsider 價格表</a>、<a href="https://akiba-pc.watch.impress.co.jp/docs/sale/online_shopping/2160636.html">AKIBA PC Hotline（Amazon 日本）</a>、<a href="https://open.er-api.com/v6/latest/JPY">匯率 open.er-api.com</a>。價格隨時會變，以下單當下的頁面為準。</p>
+</div>
+</footer>
+
+<script>
+{
+const JPY=0.205488, USD=33.025446, FEE=1.015;
+const CH={
+ apple:{n:'Apple 官網',c:'var(--red)'},
+ edu:{n:'Apple 教育商店',c:'#ff8a80'},
+ momo:{n:'momo',c:'var(--blue)'},
+ pchome:{n:'PChome',c:'var(--amber)'},
+ jp:{n:'Apple 日本',c:'var(--grey)'},
+ jptf:{n:'Apple 日本（觀光客免稅）',c:'var(--grey)'},
+ amzus:{n:'Amazon 美國',c:'var(--grey)'},
+ amzjp:{n:'Amazon 日本',c:'var(--grey)'}
+};
+const AT='https://www.apple.com/tw/shop/buy-mac/macbook-air', AP='https://www.apple.com/tw/shop/buy-mac/macbook-pro';
+const ET='https://www.apple.com/tw-edu/shop/buy-mac/macbook-air', EP='https://www.apple.com/tw-edu/shop/buy-mac/macbook-pro';
+const JA='https://www.apple.com/jp/shop/buy-mac/macbook-air', JP='https://www.apple.com/jp/shop/buy-mac/macbook-pro';
+const M=c=>'https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code='+c;
+const P=c=>'https://24h.pchome.com.tw/prod/'+c;
+const PS=q=>'https://24h.pchome.com.tw/search/'+encodeURIComponent(q);
+const MUS='https://www.macprices.net/2026/12/06/sunday-holiday-sale-13-inch-m5-macbook-air-prices-fall-to-1049-at-amazon-save-up-to-400/';
+const MUS24='https://www.macprices.net/2026/10/25/amazon-restores-200-discount-on-24gb-m5-macbook-air-now-1599/';
+const AKB='https://akiba-pc.watch.impress.co.jp/docs/sale/online_shopping/2160636.html';
+// model keys
+const MD={
+ a13:{n:'Air 13 吋',chip:'M5'}, a15:{n:'Air 15 吋',chip:'M5'}, p14:{n:'Pro 14 吋',chip:'M6'}, p14p:{n:'Pro 14 吋',chip:'M5 Pro'}, p16p:{n:'Pro 16 吋',chip:'M5 Pro'}
+};
+// [model, cpu/gpu, ram, ssd, channel, price, currency, kind, note, url]
+const R=[
+ ['a13','10/8','16GB','512GB','apple',42900,'TWD','new','',AT],
+ ['a13','10/8','16GB','512GB','edu',39590,'TWD','edu','',ET],
+ ['a13','10/8','16GB','512GB','momo',41613,'TWD','new','',M(15132061)],
+ ['a13','10/8','16GB','512GB','pchome',41613,'TWD','new','',P('DYAJIR-A900K5QKY')],
+ ['a13','10/8','16GB','512GB','momo',44002,'TWD','bundle','組合包：殼／包／Hub',M(15545533)],
+ ['a13','10/8','16GB','512GB','momo',38999,'TWD','refurb','S+ 級福利品，原廠保固中',M(15247147)],
+ ['a13','10/8','16GB','512GB','momo',39900,'TWD','refurb','S+ 級福利品，台版官方整新機',M(15692397)],
+ ['a13','10/8','16GB','512GB','jp',224800,'JPY','abroad','',JA],
+ ['a13','10/8','16GB','512GB','amzus',1049,'USD','abroad','12/6 特價，銀色 $1,099；來自價格網站報導',MUS],
+ ['a13','10/10','16GB','512GB','apple',46400,'TWD','new','',AT],
+ ['a13','10/10','16GB','512GB','edu',42740,'TWD','edu','',ET],
+ ['a13','10/10','16GB','512GB','jp',242800,'JPY','abroad','',JA],
+ ['a13','10/10','24GB','512GB','apple',53400,'TWD','new','46,400 + 記憶體 7,000',AT],
+ ['a13','10/10','24GB','512GB','edu',49740,'TWD','edu','42,740 + 記憶體 7,000',ET],
+ ['a13','10/10','24GB','512GB','momo',46111,'TWD','new','特規機；原價 49,900，滿 1 件折 3,789；1 年保固；不能再用折價券',M(15641325),1],
+ ['a13','10/10','24GB','512GB','momo',47888,'TWD','bundle','組合包：筆電包＋無線滑鼠',M(15775647)],
+ ['a13','10/10','24GB','512GB','momo',48622,'TWD','bundle','組合包：磁吸防窺膜＋保護殼',M(15751527)],
+ ['a13','10/10','24GB','512GB','momo',49900,'TWD','bundle','組合包：Microsoft 365',M(15717377)],
+ ['a13','10/10','24GB','512GB','momo',50900,'TWD','bundle','組合包：無線鍵盤滑鼠',M(15695434)],
+ ['a13','10/10','24GB','512GB','momo',51900,'TWD','bundle','組合包：Office 2024',M(15717369)],
+ ['a13','10/10','24GB','512GB','momo',55900,'TWD','bundle','組合包：Office 2024 企業版',M(15702247)],
+ ['a13','10/10','24GB','512GB','jp',278800,'JPY','abroad','242,800 + 記憶體 36,000 日圓',JA],
+ ['a13','10/10','24GB','512GB','jptf',253455,'JPY','abroad','扣掉 10% 消費稅，要本人在日本購買',JA],
+ ['a13','10/10','16GB','1TB','apple',56900,'TWD','new','46,400 + 1TB 10,500',AT],
+ ['a13','10/10','16GB','1TB','edu',53240,'TWD','edu','42,740 + 1TB 10,500',ET],
+ ['a13','10/10','16GB','1TB','momo',51798,'TWD','new','',M(15132064)],
+ ['a13','10/10','16GB','1TB','pchome',51798,'TWD','new','',P('DYAJIR-A900K5QL9')],
+ ['a13','10/10','16GB','1TB','momo',46600,'TWD','refurb','S+ 級福利品，原廠保固中',M(15458577)],
+ ['a13','10/10','16GB','1TB','momo',48900,'TWD','refurb','S+ 級福利品，台版官方整新機',M(15452761)],
+ ['a13','10/10','16GB','1TB','momo',53802,'TWD','bundle','組合包：無線鍵盤滑鼠',M(15579321)],
+ ['a13','10/10','16GB','1TB','momo',54782,'TWD','bundle','組合包：殼／包／Hub',M(15545532)],
+ ['a13','10/10','16GB','1TB','momo',54900,'TWD','bundle','組合包：Microsoft 365',M(15588918)],
+ ['a13','10/10','16GB','1TB','momo',56400,'TWD','bundle','組合包：Parallels',M(15589328)],
+ ['a13','10/10','16GB','1TB','momo',56900,'TWD','bundle','組合包：Office 2024',M(15589503)],
+ ['a13','10/10','16GB','1TB','momo',60400,'TWD','bundle','組合包：Office 2024 企業版',M(15589295)],
+ ['a13','10/10','24GB','1TB','apple',63900,'TWD','new','',AT],
+ ['a13','10/10','24GB','1TB','edu',60240,'TWD','edu','',ET],
+ ['a13','10/10','24GB','1TB','momo',58588,'TWD','new','',M(15132067)],
+ ['a13','10/10','24GB','1TB','pchome',58588,'TWD','new','',P('DYAJIR-A900K5QKM')],
+ ['a13','10/10','24GB','1TB','momo',53111,'TWD','refurb','S+ 級福利品，原廠保固中',M(15273801)],
+ ['a13','10/10','24GB','1TB','amzus',1599,'USD','abroad','12/6 價格，來自價格網站報導；另加運費',MUS24],
+ ['a13','10/10','24GB','1TB','amzjp',284800,'JPY','abroad','黑五特價到 12/7，來自新聞報導',AKB],
+ ['a15','10/10','16GB','512GB','apple',49900,'TWD','new','',AT],
+ ['a15','10/10','16GB','512GB','edu',46590,'TWD','edu','',ET],
+ ['a15','10/10','16GB','512GB','momo',48403,'TWD','new','',M(15132070)],
+ ['a15','10/10','16GB','512GB','pchome',48403,'TWD','new','',P('DYAJDV-A900K5QLU')],
+ ['a15','10/10','16GB','512GB','momo',43999,'TWD','refurb','S+ 級福利品，原廠保固中',M(15273802)],
+ ['a15','10/10','16GB','512GB','momo',45900,'TWD','refurb','S+ 級福利品，台版官方整新機',M(15585305)],
+ ['a15','10/10','16GB','512GB','momo',51400,'TWD','bundle','組合包：Microsoft 365',M(15588920)],
+ ['a15','10/10','16GB','512GB','jp',264800,'JPY','abroad','',JA],
+ ['a15','10/10','24GB','512GB','apple',56900,'TWD','new','49,900 + 記憶體 7,000',AT],
+ ['a15','10/10','24GB','512GB','edu',53590,'TWD','edu','46,590 + 記憶體 7,000',ET],
+ ['a15','10/10','16GB','1TB','apple',60400,'TWD','new','',AT],
+ ['a15','10/10','16GB','1TB','momo',55400,'TWD','new','',M(15132073)],
+ ['a15','10/10','16GB','1TB','pchome',56111,'TWD','new','',P('DYAJDV-1900K6CRU')],
+ ['a15','10/10','16GB','1TB','momo',51600,'TWD','refurb','S+ 級福利品，原廠保固中',M(15670371)],
+ ['a15','10/10','24GB','1TB','apple',67400,'TWD','new','',AT],
+ ['a15','10/10','24GB','1TB','momo',65378,'TWD','new','',M(15132077)],
+ ['a15','10/10','24GB','1TB','pchome',67400,'TWD','new','',P('DYAJDV-A900K5QLP')],
+ ['p14','12/12','16GB','1TB','apple',64900,'TWD','new','',AP],
+ ['p14','12/12','16GB','1TB','edu',61900,'TWD','edu','',EP],
+ ['p14','12/12','16GB','1TB','momo',62953,'TWD','new','',M(15852735)],
+ ['p14','12/12','16GB','1TB','pchome',64900,'TWD','new','',P('DYAJEP-A900KMQ5J')],
+ ['p14','12/12','16GB','1TB','jp',339800,'JPY','abroad','',JP],
+ ['p14','12/12','24GB','1TB','apple',71900,'TWD','new','64,900 + 記憶體 7,000',AP],
+ ['p14','12/12','24GB','1TB','edu',68900,'TWD','edu','61,900 + 記憶體 7,000',EP],
+ ['p14','12/12','24GB','1TB','momo',66900,'TWD','new','滿 1 件折 5,000 後的價格',M(15852736)],
+ ['p14','12/12','24GB','1TB','pchome',66900,'TWD','new','',P('DYAJFE-A900KMQBW')],
+ ['p14','12/12','24GB','1TB','jp',375800,'JPY','abroad','推估：339,800 + 記憶體 36,000 日圓',JP],
+ ['p14','12/12','32GB','1TB','apple',78900,'TWD','new','',AP],
+ ['p14','12/12','32GB','1TB','edu',75900,'TWD','edu','',EP],
+ ['p14','12/12','32GB','1TB','pchome',78900,'TWD','new','',P('DYAJFE-A900KMQBL')],
+ ['p14p','15/16','24GB','1TB','apple',84900,'TWD','new','',AP],
+ ['p14p','15/16','24GB','1TB','edu',79790,'TWD','edu','',EP],
+ ['p14p','15/16','24GB','1TB','pchome',79806,'TWD','new','搜尋結果最低價',PS('MacBook Pro 14 M5 Pro 15核心 24GB 1TB')],
+ ['p14p','15/16','24GB','1TB','jp',429800,'JPY','abroad','',JP],
+ ['p16p','18/20','24GB','1TB','apple',99900,'TWD','new','',AP],
+ ['p16p','18/20','24GB','1TB','edu',93190,'TWD','edu','',EP],
+ ['p16p','18/20','24GB','1TB','pchome',93906,'TWD','new','搜尋結果最低價',PS('MacBook Pro 16 M5 Pro 24GB 1TB')],
+ ['p16p','18/20','24GB','1TB','jp',519800,'JPY','abroad','',JP]
+];
+const rows=R.map(([m,core,ram,ssd,ch,price,cur,kind,note,url,rec])=>{
+ const twd=cur==='TWD'?price:Math.round(price*(cur==='JPY'?JPY:USD)*FEE);
+ const deduct=cur==='TWD'&&kind!=='edu';
+ const eff=cur==='TWD'?(kind==='edu'?twd:Math.round(twd/1.05)):Math.round(twd*1.05);
+ return {m,core,ram,ssd,ch,price,cur,kind,note,url,rec:!!rec,twd,eff,deduct};
+});
+const fmt=n=>n.toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const priceTxt=r=>r.cur==='TWD'?'NT$'+fmt(r.price):(r.cur==='JPY'?'¥'+fmt(r.price):'US$'+fmt(r.price));
+const kindTag=r=>({new:'',edu:'<span class="tag r">教育價，不建議用統編</span>',refurb:'<span class="tag g">福利品</span>',bundle:'<span class="tag">組合包</span>',abroad:'<span class="tag">海外</span>'}[r.kind]);
+
+// key figures
+const rec=rows.find(r=>r.rec);
+const proBest=Math.min(...rows.filter(r=>r.m==='p14'&&r.ram==='24GB'&&r.deduct&&r.kind==='new').map(r=>r.eff));
+const jpBest=rows.find(r=>r.m==='a13'&&r.ram==='24GB'&&r.ssd==='512GB'&&r.ch==='jptf');
+const appleRec=rows.find(r=>r.m==='a13'&&r.ram==='24GB'&&r.ssd==='512GB'&&r.ch==='apple');
+document.getElementById('figs').innerHTML=[
+ ['var(--green)','NT$'+fmt(rec.eff),'推薦：momo 特規機 Air 13 吋 24GB，公司扣抵後'],
+ ['var(--red)','省 NT$'+fmt(appleRec.eff-rec.eff),'比 Apple 官網同規格（扣抵後 NT$'+fmt(appleRec.eff)+'）便宜'],
+ ['var(--blue)','NT$'+fmt(proBest),'Pro 14 吋 M6 24GB 最低，扣抵後'],
+ ['var(--grey)','NT$'+fmt(jpBest.eff),'日本免稅買 Air 24GB，含進口稅，不能扣抵']
+].map(([c,b,s])=>`<div class="fig1" style="--c:${c}"><b>${b}</b><span>${s}</span></div>`).join('');
+
+// bars for recommended spec
+const bs=rows.filter(r=>r.m==='a13'&&r.ram==='24GB'&&r.ssd==='512GB'&&r.kind!=='bundle').sort((a,b)=>a.eff-b.eff);
+const max=Math.max(...bs.map(r=>Math.max(r.eff,r.twd)));
+document.getElementById('bars').innerHTML=bs.map(r=>`<div class="bar${r.rec?' best':''}" style="--c:${r.rec?'var(--green)':CH[r.ch].c}"><div class="lb">${esc(CH[r.ch].n)}<small>${r.kind==='edu'?'教育價，未扣抵':r.deduct?'標價 NT$'+fmt(r.twd)+' ÷ 1.05':priceTxt(r)+' ≈ NT$'+fmt(r.twd)+'，加 5% 進口稅'}</small></div><div class="track"><div class="fill raw" style="width:${(r.twd/max*100).toFixed(1)}%"></div><div class="fill" style="width:${(r.eff/max*100).toFixed(1)}%"></div></div><div class="v">NT$${fmt(r.eff)}</div></div>`).join('');
+document.getElementById('legend').innerHTML=['apple','edu','momo','jp'].map(k=>`<span><i style="--c:${CH[k].c}"></i>${CH[k].n}</span>`).join('')+'<span><i style="--c:var(--green)"></i>推薦</span>';
+
+// table
+const TABS=[['all','全部'],['a13','Air 13 吋'],['a15','Air 15 吋'],['p14','Pro 14 吋 M6'],['p14p','Pro 14 吋 M5 Pro'],['p16p','Pro 16 吋']];
+let tab='a13';
+const tabsEl=document.getElementById('tabs');
+tabsEl.innerHTML=TABS.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===tab}">${n}</button>`).join('');
+const $=id=>document.getElementById(id);
+const order=Object.keys(MD);
+const render=()=>{
+ const ram=$('ram').value, sort=$('sort').value;
+ let list=rows.filter(r=>(tab==='all'||r.m===tab)&&(!ram||r.ram===ram)&&($('refurb').checked||r.kind!=='refurb')&&($('bundle').checked||r.kind!=='bundle')&&($('abroad').checked||r.kind!=='abroad'));
+ list.sort(sort==='price'?(a,b)=>a.twd-b.twd:sort==='model'?(a,b)=>order.indexOf(a.m)-order.indexOf(b.m)||a.ram.localeCompare(b.ram)||a.ssd.localeCompare(b.ssd)||a.eff-b.eff:(a,b)=>a.eff-b.eff);
+ $('tb').innerHTML=list.length?list.map(r=>`<tr class="${r.rec?'rec':''}"><td><span class="spec">${MD[r.m].n} ${MD[r.m].chip}</span><span class="note">${r.core} 核心 CPU/GPU · ${r.ram} · ${r.ssd}</span></td><td><span class="ch" style="--c:${CH[r.ch].c}"><i></i>${esc(CH[r.ch].n)}</span>${kindTag(r)}</td><td class="n">${priceTxt(r)}${r.cur!=='TWD'?'<span class="note">≈ NT$'+fmt(r.twd)+'</span>':''}</td><td class="n"><b>NT$${fmt(r.eff)}</b><span class="note">${r.kind==='edu'?'不扣抵':r.deduct?'÷ 1.05':'含 5% 進口稅'}</span></td><td>${r.rec?'<span class="tag g">推薦</span> ':''}${esc(r.note)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">開啟</a></td></tr>`).join(''):'<tr><td colspan="6" class="empty">沒有符合條件的價格，換個篩選試試。</td></tr>';
+ $('count').textContent='顯示 '+list.length+' 筆，共 '+rows.length+' 筆。';
+};
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.k;for(const x of tabsEl.children)x.setAttribute('aria-pressed',x===b);render()});
+for(const id of ['ram','sort','refurb','bundle','abroad'])$(id).addEventListener('change',render);
+render();
+
+// used market for the current machine
+const U=[
+ ['點子3C 回收價表','收購','13" M3 8G/256G (A3113)，功能正常、機況良好時的最高價','NT$14,500','2026/10/21','https://idea3c.com.tw/offer/macbook/'],
+ ['SOGO 3C 收價表','收購','13 吋 2024 M3 8G/256G','NT$14,300','2026/11/13','https://sogo3cphone.com/product/detail/58'],
+ ['保衛站','收購','MacBook Air 13" M3 (A3113)，表上沒分容量；門市檢測後定價','NT$14,000','未標日期','https://www.guardstation.com.tw/pages/used-macbook-price'],
+ ['大聯盟手機維修站','收購','13 吋 2024 M3，最高價，表上沒分容量','NT$13,000','2026','https://www.mlafixstation.com.tw/pages/macbook-buyback-price'],
+ ['7-11 × US3C 寄件回收','收購','13 吋 M3 8C8G 8G/256G (A3113)；另送 10% OPENPOINT，合計約 10,340','NT$9,400','2026/12/04','https://7-11-recycle.us3c.com.tw/recycle/macbooks'],
+ ['US3C 主站','收購','13 吋 M3 8G/256G (A3113)；只看到搜尋摘要','NT$10,800','未標日期','https://www.us3c.com.tw/promotion-recycle-macbook-air'],
+ ['Apple Trade In','折抵','MacBook Air 全系列的最高折抵，M3 實際應該更低；要輸入序號才看得到確切估價','最高 NT$13,700','2026','https://www.apple.com/tw/shop/trade-in'],
+ ['PTT MacShop（台中）','售價','8G/256GB 灰，已過保，盒裝完整，電池循環 100 次、健康度 88%','NT$18,000','2026/12/05','https://www.ptt.cc/bbs/MacShop/M.1796444742.A.BEB.html'],
+ ['PTT MacShop（高雄）','售價','8GB/256GB 午夜，2025/5 過保，盒裝完整，電池健康度 94%，可議','NT$20,000','2026/11/07','https://www.ptt.cc/bbs/MacShop/M.1794024894.A.849.html'],
+ ['PTT MacShop（雙北）','已成交','8G/256GB 深灰，過保，有使用痕跡，電池循環 66 次、健康度 93%','NT$18,800','2026/08/24','https://www.ptt.cc/bbs/MacShop/M.1787575711.A.384.html'],
+ ['PTT MacShop（台中）','售價','8GB/256GB 銀，過保，輕微擦傷，電池循環 4 次、健康度 97%，可議','NT$22,000','2026/08/23','https://www.ptt.cc/bbs/MacShop/M.1787470674.A.DD5.html'],
+ ['PTT MacShop（新竹）','售價','8G/256 午夜，保固到 2027/8，電池循環 135 次、健康度 100%','NT$18,000','2026/05/01','https://www.ptt.cc/bbs/MacShop/M.1777599771.A.E98.html'],
+ ['PTT MacShop（新竹／台中）','售價','8G/256 午夜，AppleCare+ 到 2027/9，九成新，電池健康度 98%','NT$22,500','2026/03/07','https://www.ptt.cc/bbs/MacShop/M.1772851712.A.D5B.html'],
+ ['Yahoo 拍賣（台南橙市3C）','售價','8G/256GB 午夜，八成新，保固到 2027/6','NT$21,000','頁面現價','https://tw.bid.yahoo.com/item/101608692790'],
+ ['Yahoo 拍賣','售價','8G/256G 星光，標題寫電池 100%','NT$26,000','頁面現價','https://tw.bid.yahoo.com/item/101626179093'],
+ ['Yahoo 拍賣（台東）','售價','8GB/256GB，已過保','NT$26,000','頁面現價','https://tw.bid.yahoo.com/item/101644650015'],
+ ['蝦皮（崴勝3C）','售價','8G/256G 銀，電池健康度 89%；只看到比價站','NT$22,500','比價站','https://www.findprice.com.tw/b/macbook%20air%208g%20256g%20%E4%BA%8C%E6%89%8B'],
+ ['Yahoo 拍賣（賣家 Molly）','售價','8G/256G 星光，電池 100%；只看到比價站','NT$20,900','比價站','https://feebee.com.tw/all/macbook%20air%20m3%20256/'],
+ ['蝦皮商城（綠途未來）','售價','8G/256G 銀，B 級，有明顯痕跡或凹痕；只看到比價站','NT$22,800','比價站','https://biggo.com.tw/s/macbook%20air%20M3%20%E4%BA%8C%E6%89%8B'],
+ ['蝦皮商城（US3C）','售價','8G/256G 午夜，C 級；只看到比價站','NT$17,800','比價站','https://biggo.com.tw/s/macbook%20air%20M3%20%E4%BA%8C%E6%89%8B'],
+ ['Apple 官方整修品','整修品','8 核 CPU/8 核 GPU，8GB/256GB 午夜，一年保固','NT$23,700','頁面現價','https://www.apple.com/tw/shop/product/frxv3ta/a/'],
+ ['優酷3C 行情文','行情','13 吋 M3 8GB/256GB 賣家開價，約 8 筆樣本','NT$22,500–26,000','2026/12/01','https://nbjp.com/archives/28975'],
+ ['ONLY2ND','行情','Air M3 各規格混在一起，30 天中位數，對 8/256 偏高','中位 NT$29,000','2026/12/07','https://only2nd.com/price/laptop/macbook-air-m3']
+];
+const UT={'收購':'var(--blue)','折抵':'var(--red)','售價':'var(--amber)','已成交':'var(--green)','整修品':'var(--red)','行情':'var(--grey)'};
+document.getElementById('ub').innerHTML=U.map(([s,k,d,p,dt,u])=>`<tr><td><b>${esc(s)}</b></td><td><span class="ch" style="--c:${UT[k]}"><i></i>${esc(k)}</span></td><td>${esc(d)}</td><td class="n"><b>${esc(p)}</b></td><td style="white-space:nowrap">${esc(dt)}</td><td><a href="${esc(u)}" target="_blank" rel="noopener">開啟</a></td></tr>`).join('');
+}
+</script>
+</body>
+</html>
